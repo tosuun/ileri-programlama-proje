@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery Bot Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Chat Simulator -->
+        <div class="chat-section">
+            <h2>Sohbet Simülatörü</h2>
+            <div class="chat-window" id="chat-window">
+                <div class="message bot-message">Merhaba! Ben Yemek Sipariş Botuyum. Size nasıl yardımcı olabilirim?
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Bir mesaj yazın...">
+                <button id="send-btn">Gönder</button>
+            </div>
+        </div>
+
+        <!-- Kitchen View -->
+        <div class="kitchen-section">
+            <h2>Mutfak Görünümü (Canlı Siparişler)</h2>
+            <button id="refresh-btn">Siparişleri Yenile</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sipariş No</th>
+                        <th>Toplam Tutar</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                    <!-- Orders will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
