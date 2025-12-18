@@ -1,74 +1,130 @@
-# Yemek Sipariş Chatbotu (Food Delivery Chatbot)
+# 🎓 Gazi Üniversitesi - Yemek Sipariş Chatbot Projesi
 
-Bu proje, FastAPI ve SQLite kullanılarak geliştirilmiş bir yemek sipariş chatbotu arka ucudur (backend). Ayrıca, chatbotu test etmek ve siparişleri yönetmek için basit bir web arayüzü (Dashboard) içerir.
+Bu proje, **Gazi Üniversitesi** öğrencileri ve personeli için geliştirilmiş yapay zeka destekli bir yemek sipariş asistanıdır. Kullanıcıların doğal dilde ("Karnım çok aç, bir İskender gönder") sipariş vermesini sağlar ve mutfak ekibi için anlık bir yönetim paneli sunar.
 
-## Özellikler
+## 🚀 Özellikler
 
-*   **Sipariş Verme:** Kullanıcılar yemek siparişi verebilir (Örn: "2 samosa istiyorum").
-*   **Sipariş Takibi:** Kullanıcılar sipariş durumunu sorgulayabilir (Örn: "40 numaralı siparişin durumu ne?").
-*   **Dinamik Komutlar:** `commands.json` üzerinden yapılandırılabilen özel komutlar (Örn: "selam", "saat", "yardım").
-*   **Yönetim Paneli (Dashboard):**
-    *   **Sohbet Simülatörü:** Botu tarayıcı üzerinden test etme imkanı.
-    *   **Mutfak Görünümü:** Gelen siparişleri canlı olarak listeleme.
-*   **Veritabanı:** SQLite veritabanı ile siparişlerin ve menünün saklanması.
+- **yapay Zeka (NLP):** "1 Adana, 2 Ayran" gibi karışık siparişleri tek seferde anlar.
+- **Akıllı Öneri Sistemi:** Kebap isteyene Şalgam, Tatlı isteyene Çay önerir.
+- **Hata Toleransı:** "Lahmacın" gibi yanlış yazımları otomatik düzeltir.
+- **Gazi Temalı Arayüz:** Üniversitemizin renkleriyle (Mavi/Lacivert) tasarlanmış modern bir Web Arayüzü.
+- **Canlı Mutfak Ekranı:** Gelen siparişleri anlık görür, "Yola Çıkar" veya "Teslim Et" diyebilirsiniz.
+- **Sipariş Silme:** Hatalı siparişleri mutfak ekranından tek tıkla silebilirsiniz.
 
-## Kurulum
+---
 
-1.  **Gereksinimleri Yükleyin:**
-    Proje dizininde terminali açın ve gerekli Python kütüphanelerini yükleyin:
-    ```bash
-    pip install -r requirements.txt
-    ```
+## 🛠️ Kurulum (Sıfırdan Başlayanlar İçin)
 
-2.  **Veritabanını Oluşturun:**
-    Veritabanını başlatmak ve örnek verileri eklemek için şu komutu çalıştırın:
-    ```bash
-    python create_db.py
-    ```
+Projenin çalışması için bilgisayarınızda **Python** yüklü olmalıdır.
 
-## Çalıştırma
+### 1. Dosyaları İndirin
 
-Sunucuyu başlatmak için iki yöntem vardır:
+Proje klasörünü bilgisayarınıza indirin veya `git clone` ile çekin.
+Klasörün içine girin:
 
-**Yöntem 1: `run.bat` dosyasını kullanma (Önerilen)**
-Proje klasöründeki `run.bat` dosyasına çift tıklayın. Bu işlem sunucuyu otomatik olarak başlatacaktır.
+```bash
+cd food-delivery-chatbot
+```
 
-**Yöntem 2: Terminal üzerinden başlatma**
-Terminalde şu komutu çalıştırın:
+### 2. Gerekli Kütüphaneleri Yükleyin
+
+Terminali açın ve şu komutu yapıştırın:
+
+```bash
+pip install -r requirements.txt
+```
+
+_(Bu işlem FastAPI, Uvicorn, SQLite gibi gerekli araçları yükler.)_
+
+### 3. Veritabanını Oluşturun
+
+Menü ve sipariş tablolarını oluşturmak için şu komutu çalıştırın:
+
+```bash
+python create_db.py
+```
+
+_Ekranda "Database created and seeded successfully" yazısını görmelisiniz._
+
+---
+
+## ▶️ Projeyi Çalıştırma
+
+Projeyi her başlatmak istediğinizde sadece şu adımı yapmanız yeterlidir:
+
+### 1. Sunucuyu Başlatın
+
+Terminalde şu komutu yazın ve Enter'a basın:
+
 ```bash
 python -m uvicorn main:app --reload
 ```
 
-Sunucu `http://127.0.0.1:8000` adresinde çalışmaya başlayacaktır.
+Terminalde `Application startup complete` yazısını gördüğünüzde sunucu hazırdır.
 
-## Kullanım
+### 2. Arayüzü Açın
 
-### Dashboard (Yönetim Paneli)
-1.  Sunucu çalışırken, tarayıcınızda `frontend/index.html` dosyasını açın.
-2.  **Sol Panel (Sohbet Simülatörü):** Buradan bot ile konuşabilirsiniz.
-    *   "2 samosa istiyorum"
-    *   "sipariş ver"
-    *   "selam"
-    *   "saat kaç"
-3.  **Sağ Panel (Mutfak Görünümü):** "Siparişleri Yenile" butonuna basarak veritabanındaki tüm siparişleri görebilirsiniz.
+Bilgisayarınızda `frontend` klasörüne gidin ve **`index.html`** dosyasına çift tıklayın (Tarayıcıda açılacaktır).
 
-### Komut Sistemi
-Botun cevap vereceği basit komutlar `commands.json` dosyasında tanımlıdır. Yeni komut eklemek için bu dosyayı düzenleyebilirsiniz:
-```json
-{
-  "name": "yeni_komut",
-  "triggers": ["tetikleyici1", "tetikleyici2"],
-  "handler_function": "fonksiyon_adi"
-}
-```
-Ardından `bot_handler.py` dosyasına ilgili fonksiyonu eklemeniz gerekir.
+---
 
-## Proje Yapısı
+## 🧪 Nasıl Kullanılır?
 
-*   `main.py`: FastAPI uygulamasının ana dosyası. Webhook ve API endpoint'lerini içerir.
-*   `db_helper.py`: Veritabanı işlemlerini (okuma/yazma) yapan yardımcı fonksiyonlar.
-*   `generic_helper.py`: Metin işleme gibi genel yardımcı fonksiyonlar.
-*   `bot_handler.py`: Dinamik komutları yükleyen ve işleyen modül.
-*   `commands.json`: Dinamik komutların tanımlandığı yapılandırma dosyası.
-*   `create_db.py`: Veritabanını oluşturan ve örnek veri ekleyen script.
-*   `frontend/`: Web arayüzü dosyaları (`index.html`, `style.css`, `script.js`).
+Karşınıza iki bölümlü bir ekran gelecek:
+
+1.  **Sol Taraf (Sohbet Simülatörü):**
+
+    - Sanki bir müşteriymiş gibi buraya yazın:
+    - _"Menüde neler var?"_
+    - _"Fiyatlar nasıl?"_
+    - _"Bana 2 tane Lahmacun, 1 tane de Ayran ekle"_
+    - _"Siparişi tamamla"_
+    - _"Vazgeçtim iptal et"_
+
+2.  **Sağ Taraf (Mutfak Ekranı):**
+    - Sipariş tamamlandığında buraya düşer.
+    - **🛵 Yola Çıkar:** Sipariş durumunu değiştirir.
+    - **✅ Teslim Et:** Siparişi kapatır.
+    - **🗑️ Sil:** Siparişi iptal eder.
+
+---
+
+## 🔧 Geliştiriciler İçin Notlar
+
+- **Backend:** `main.py` (FastAPI framework)
+- **Veritabanı:** `db_helper.py` (SQLite veritabanı işlemleri)
+- **Frontend:** `frontend/script.js` (Simülasyon ve API bağlantısı)
+- **Dialogflow Entegrasyonu:** Gerçek bir Dialogflow ajanına bağlamak için `dialogflow_guide.md` dosyasını okuyun.
+
+---
+
+## ☁️ Dialogflow Entegrasyonu (İsteğe Bağlı)
+
+Botunuzu sadece yerel simülatörle değil, gerçek Dialogflow (Google) altyapısıyla kullanmak isterseniz:
+
+### 1. Dış Dünyaya Açılın (Ngrok)
+
+Dialogflow'un sizin bilgisayarınızdaki koda erişebilmesi için `ngrok` kullanmalısınız.
+
+1.  Yeni bir terminal açın.
+2.  Şu komutu yazın:
+    ```bash
+    ngrok http 8000
+    ```
+3.  Ekranda çıkan **Forwarding** adresini kopyalayın (Örn: `https://a1b2-c3d4.ngrok-free.app`).
+
+### 2. Dialogflow Ayarları
+
+1.  [Dialogflow Console](https://dialogflow.cloud.google.com/) adresine gidin.
+2.  Sol menüden **Fulfillment** sekmesine tıklayın.
+3.  **Enabled** butonunu açın.
+4.  **URL** kısmına kopyaladığınız ngrok adresini yapıştırın ve sonuna `/` eklediğinizden emin olun (Örn: `https://a1b2-c3d4.ngrok-free.app/`).
+5.  En alttan **Save** butonuna basın.
+
+### 3. Varlıkları (Entities) Yükleyin
+
+Menüdeki yemekleri (Lahmacun, Kebap vb.) Dialogflow'a tanıtmak için proje klasöründeki `food_items.csv` dosyasını Dialogflow > Entities > Upload bölümünden yükleyebilirsiniz.
+
+**Hazırlayan:** [İsminiz / Grubunuz]
+**Ders:** İleri Programlama Projesi
+**Kurum:** Gazi Üniversitesi

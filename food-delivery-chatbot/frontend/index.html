@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Delivery Bot Dashboard</title>
+    <title>Gazi Üniversitesi - Yemek Sipariş</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,20 +12,20 @@
     <div class="container">
         <!-- Chat Simulator -->
         <div class="chat-section">
-            <h2>Sohbet Simülatörü</h2>
+            <h2>🎓 Gazi Chat Simülatörü</h2>
             <div class="chat-window" id="chat-window">
-                <div class="message bot-message">Merhaba! Ben Yemek Sipariş Botuyum. Size nasıl yardımcı olabilirim?
+                <div class="message bot-message">Merhaba! Gazi Üniversitesi Yemekhanesine hoş geldiniz. Acıktınız mı? 🥙
                 </div>
             </div>
             <div class="input-area">
-                <input type="text" id="user-input" placeholder="Bir mesaj yazın...">
+                <input type="text" id="user-input" placeholder="Siparişinizi yazın...">
                 <button id="send-btn">Gönder</button>
             </div>
         </div>
 
         <!-- Kitchen View -->
         <div class="kitchen-section">
-            <h2>Mutfak Görünümü (Canlı Siparişler)</h2>
+            <h2>👨‍🍳 Mutfak Ekranı</h2>
             <button id="refresh-btn">Siparişleri Yenile</button>
             <table>
                 <thead>
@@ -33,6 +33,7 @@
                         <th>Sipariş No</th>
                         <th>Toplam Tutar</th>
                         <th>Durum</th>
+                        <th>İşlem</th>
                     </tr>
                 </thead>
                 <tbody id="orders-table-body">

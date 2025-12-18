@@ -37,15 +37,15 @@ def create_database():
 
     # Seed food_items
     food_items = [
-        ('Pav Bhaji', 120),
-        ('Chole Bhature', 150),
-        ('Pizza', 300),
-        ('Mango Lassi', 60),
-        ('Masala Dosa', 100),
-        ('Biryani', 250),
-        ('Vada Pav', 20),
-        ('Rava Dosa', 110),
-        ('Samosa', 15)
+        ('Lahmacun', 50),
+        ('Adana Kebap', 220),
+        ('Urfa Kebap', 200),
+        ('Ayran', 20),
+        ('İskender', 300),
+        ('Mercimek Çorbası', 60),
+        ('Künefe', 100),
+        ('Çiğ Köfte Dürüm', 70),
+        ('Kola', 30)
     ]
 
     cursor.executemany('INSERT INTO food_items (name, price) VALUES (?, ?)', food_items)

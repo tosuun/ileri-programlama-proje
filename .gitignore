@@ -1,0 +1,23 @@
+# --- Python Derleme Dosyaları (Gereksiz) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- Sanal Ortamlar (Çok yer kaplar, yüklenmemeli) ---
+.venv/
+venv/
+env/
+
+
+
+# --- Editör Ayarları (Kişisel ayarlar) ---
+.vscode/
+.idea/
+
+# --- Hassas Bilgiler (API Key vs.) ---
+.env
+
+# --- İşletim Sistemi Dosyaları ---
+.DS_Store
+Thumbs.db
