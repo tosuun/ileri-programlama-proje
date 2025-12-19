@@ -39,11 +39,10 @@ async def delete_order_api(request: Request):
 
 @app.post("/")
 async def handle_request(request: Request):
-    # Retrieve the JSON data from the request
+    
     payload = await request.json()
 
-    # Extract the necessary information from the payload
-    # based on the structure of the WebhookRequest from Dialogflow
+    
     intent = payload['queryResult']['intent']['displayName']
     parameters = payload['queryResult']['parameters']
     output_contexts = payload['queryResult']['outputContexts']
@@ -54,7 +53,7 @@ async def handle_request(request: Request):
     print(f"DEBUG: Received Intent: '{intent}'")
     print(f"DEBUG: Received Parameters: {parameters}")
 
-    # First, check if it matches any dynamic command
+    
     command_response = bot_handler.process_message(query_text, commands)
     if command_response:
         return JSONResponse(content={
@@ -66,6 +65,10 @@ async def handle_request(request: Request):
         'order.remove - context: ongoing-order': remove_from_order,
         'order.complete - context: ongoing-order': complete_order,
         'track.order - context: ongoing-tracking': track_order,
+        'order.add': add_to_order,
+        'order.remove': remove_from_order,
+        'order.complete': complete_order,
+        'track.order': track_order,
         'menu.show': show_menu,
         'price.check': check_price
     }
@@ -74,7 +77,7 @@ async def handle_request(request: Request):
         return intent_handler_dict[intent](parameters, session_id)
     else:
         return JSONResponse(content={
-            "fulfillmentText": "Üzgünüm, bunu anlayamadım. Lütfen tekrar dener misiniz?"
+            "fulfillmentText": f"Üzgünüm, bunu anlayamadım (Algılanan Intent: {intent}). Lütfen tekrar dener misiniz?"
         })
 
 def show_menu(parameters: dict, session_id: str):
@@ -121,24 +124,20 @@ def add_to_order(parameters: dict, session_id: str):
     if not isinstance(quantities, list):
         quantities = [quantities]
         
-    # Eger miktar belirtilmemisse varsayilan olarak 1 alalim
+    
     if len(quantities) < len(food_items):
         quantities.extend([1] * (len(food_items) - len(quantities)))
 
     new_food_dict = {}
     
-    # Fuzzy Matching Logic
+    
     for item, qty in zip(food_items, quantities):
-        # Try to find the exact or closest match
+        
         real_name = db_helper.get_closest_food_name(item)
         if real_name:
             new_food_dict[real_name] = qty
         else:
-            # If even fuzzy matching fails, maybe log it or ignore
-            # For now, we will add it as is (or ignore, but here we add it contextually)
-            # A better approach contextually is to skip or ask clarification,
-            # but for this specific flow let's trust the input if no match found 
-            # OR better: don't add nonsense.
+           
             pass
 
     if not new_food_dict:
@@ -148,7 +147,7 @@ def add_to_order(parameters: dict, session_id: str):
 
     if session_id in inprogress_orders:
         current_food_dict = inprogress_orders[session_id]
-        # Update logic needs to handle adding to existing qty
+        
         for item, qty in new_food_dict.items():
             if item in current_food_dict:
                 current_food_dict[item] += qty
@@ -160,9 +159,10 @@ def add_to_order(parameters: dict, session_id: str):
 
     order_str = generic_helper.get_str_from_food_dict(inprogress_orders[session_id])
     
-    # Smart Recommendation Logic
+    #Recommendation Logic
     recommendation = ""
-    ordered_items_lower = [item.lower() for item in food_items]
+    # Turkish character normalization for recommendation logic
+    ordered_items_lower = [item.replace("İ", "i").lower() for item in food_items]
     
     if any("kebap" in item for item in ordered_items_lower):
         recommendation = "Yanına buz gibi bir Şalgam Suyu veya Ayran ister misiniz?"
@@ -233,12 +233,10 @@ def complete_order(parameters: dict, session_id: str):
     })
 
 def save_to_db(order: dict):
-    # Calculate total price
     total_price = 0
     for item, quantity in order.items():
         price = db_helper.get_price(item)
         if price is None:
-             # Handle error or skip
              price = 0
         total_price += price * quantity
         
@@ -246,7 +244,6 @@ def save_to_db(order: dict):
     return next_order_id
 
 def track_order(parameters: dict, session_id: str):
-    # Parameter extraction fix
     order_id = parameters.get('order_id')
     if not order_id: 
          fulfillment_text = "Sipariş numarasını anlayamadım. Lütfen tekrar eder misiniz?"

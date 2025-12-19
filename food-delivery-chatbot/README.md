@@ -1,130 +1,114 @@
-# 🎓 Gazi Üniversitesi - Yemek Sipariş Chatbot Projesi
+# 🎓 Gazi Üniversitesi - Akıllı Yemek Sipariş Asistanı (AI Chatbot)
 
-Bu proje, **Gazi Üniversitesi** öğrencileri ve personeli için geliştirilmiş yapay zeka destekli bir yemek sipariş asistanıdır. Kullanıcıların doğal dilde ("Karnım çok aç, bir İskender gönder") sipariş vermesini sağlar ve mutfak ekibi için anlık bir yönetim paneli sunar.
+> **"Karnım aç" demeniz yeterli, gerisini yapay zeka halleder.**
 
-## 🚀 Özellikler
-
-- **yapay Zeka (NLP):** "1 Adana, 2 Ayran" gibi karışık siparişleri tek seferde anlar.
-- **Akıllı Öneri Sistemi:** Kebap isteyene Şalgam, Tatlı isteyene Çay önerir.
-- **Hata Toleransı:** "Lahmacın" gibi yanlış yazımları otomatik düzeltir.
-- **Gazi Temalı Arayüz:** Üniversitemizin renkleriyle (Mavi/Lacivert) tasarlanmış modern bir Web Arayüzü.
-- **Canlı Mutfak Ekranı:** Gelen siparişleri anlık görür, "Yola Çıkar" veya "Teslim Et" diyebilirsiniz.
-- **Sipariş Silme:** Hatalı siparişleri mutfak ekranından tek tıkla silebilirsiniz.
+Bu proje, **İleri Programlama Ders** projesi kapsamında geliştirilmiş, Doğal Dil İşleme (NLP) teknolojilerini kullanan modern bir yemek sipariş otomasyonudur. Standart butonlu sistemlerin aksine, kullanıcıyla **doğal bir sohbet** kurarak sipariş alır.
 
 ---
 
-## 🛠️ Kurulum (Sıfırdan Başlayanlar İçin)
+## 🌟 Projenin Temel Yetenekleri
 
-Projenin çalışması için bilgisayarınızda **Python** yüklü olmalıdır.
+Sıradan bir sipariş uygulamasından farkımız nedir?
 
-### 1. Dosyaları İndirin
+### 1. 🧠 Doğal Dil Anlama (NLU) & Dialogflow Entegrasyonu
 
-Proje klasörünü bilgisayarınıza indirin veya `git clone` ile çekin.
-Klasörün içine girin:
+Kullanıcı robot gibi konuşmak zorunda değil. Sistem şu cümleleri anlayabilir:
 
-```bash
-cd food-delivery-chatbot
-```
+- _"Canım çok fena İskender çekti"_ (Sipariş İsteği)
+- _"Yanına bir de bol köpüklü Ayran ekle"_ (Siparişi Güncelleme)
+- _"Vazgeçtim, Ayran kalsın sadece Şalgam olsun"_ (Ürün Çıkarma/Değiştirme)
+- _"Siparişim nerede kaldı?"_ (Durum Sorgulama)
 
-### 2. Gerekli Kütüphaneleri Yükleyin
+### 2. 🪄 Yazım Hatalarını Düzeltme (Fuzzy Matching)
 
-Terminali açın ve şu komutu yapıştırın:
+Kullanıcı yanlış yazsa bile Python backend'imiz (`difflib`) devreye girer ve ne demek istediğini anlar:
+
+- _"Lahmacın"_ ➡️ **Lahmacun**
+- _"Iskndr"_ ➡️ **İskender**
+- _"Kolaa"_ ➡️ **Kola**
+
+### 3. 💡 Akıllı Öneri Sistemi ( Recommendation Engine)
+
+Sadece sipariş almaz, garson gibi öneride bulunur:
+
+- Biri **Kebap** isterse ➡️ _"Yanına buz gibi bir Şalgam Suyu veya Ayran ister misiniz?"_
+- Biri **İskender** isterse ➡️ _"İskenderin üzerine Künefe yemek adettendir, ekleyelim mi?"_
+- Biri **Künefe** isterse ➡️ _"Tatlıdan sonra bir Çay ikram edelim mi?"_
+
+### 4. 🛒 Akıllı Sepet Hafızası (Session Management)
+
+Kullanıcı araya başka sorular sıkıştırsa bile (Örn: "Fiyatı ne kadar?") bot sepetteki ürünleri unutmaz. Sohbet sonunda tüm istekleri birleştirip tek bir sipariş fişi oluşturur.
+
+### 5. 👨‍🍳 Canlı Mutfak Paneli (Real-time Dashboard)
+
+Arka planda (Backend) oluşan siparişler anında Mutfak Ekranına düşer.
+
+- **Durum Yönetimi:** Hazırlanıyor ➡️ Yolda ➡️ Teslim Edildi.
+- **İstatistik:** Toplam tutar ve sipariş içeriği anlık görüntülenir.
+
+---
+
+## 🏗️ Teknik Mimari
+
+Proje modern bir **Microservice** mantığıyla 4 ana katmandan oluşur:
+
+1.  **AI Katmanı (Google Dialogflow):** Beyin. Kelimeleri intent (niyet) ve entity (varlık) olarak ayıklar.
+2.  **Backend (Python FastAPI):** Kas ve İskelet. Dialogflow'dan gelen veriyi işler, veritabanına yazar, mantıksal kararları (öneri vs.) verir.
+3.  **Veritabanı (SQLite):** Hafıza. Menü, fiyatlar ve geçmiş siparişleri tutar.
+4.  **Frontend (HTML/JS):** Yüz. Kullanıcının botla konuştuğu ve aşçının siparişleri gördüğü arayüz.
+
+---
+
+## 🛠️ Kurulum ve Çalıştırma Rehberi
+
+Bilgisayarınızda Python yüklü olması yeterlidir.
+
+### 1. Gerekli Kütüphaneleri Yükleyin
+
+Terminale şu kodu yapıştırın:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-_(Bu işlem FastAPI, Uvicorn, SQLite gibi gerekli araçları yükler.)_
+### 2. Veritabanını Hazırlayın
 
-### 3. Veritabanını Oluşturun
-
-Menü ve sipariş tablolarını oluşturmak için şu komutu çalıştırın:
+Menüleri ve tabloları oluşturmak için tek seferlik çalıştırın:
 
 ```bash
 python create_db.py
 ```
 
-_Ekranda "Database created and seeded successfully" yazısını görmelisiniz._
+_(Ekranda "Database created" yazısını göreceksiniz)_
 
----
+### 3. Sunucuyu Başlatın 🚀
 
-## ▶️ Projeyi Çalıştırma
-
-Projeyi her başlatmak istediğinizde sadece şu adımı yapmanız yeterlidir:
-
-### 1. Sunucuyu Başlatın
-
-Terminalde şu komutu yazın ve Enter'a basın:
+Yapay zeka motorunu ateşlemek için:
 
 ```bash
 python -m uvicorn main:app --reload
 ```
 
-Terminalde `Application startup complete` yazısını gördüğünüzde sunucu hazırdır.
+### 4. Arayüzü Açın
 
-### 2. Arayüzü Açın
-
-Bilgisayarınızda `frontend` klasörüne gidin ve **`index.html`** dosyasına çift tıklayın (Tarayıcıda açılacaktır).
+`frontend` klasöründeki **`index.html`** dosyasına çift tıklayın.
 
 ---
 
-## 🧪 Nasıl Kullanılır?
+## 🧪 Test Senaryoları (Hocamız İçin Örnekler)
 
-Karşınıza iki bölümlü bir ekran gelecek:
+Sistemi denerken şu akışı izleyebilirsiniz:
 
-1.  **Sol Taraf (Sohbet Simülatörü):**
-
-    - Sanki bir müşteriymiş gibi buraya yazın:
-    - _"Menüde neler var?"_
-    - _"Fiyatlar nasıl?"_
-    - _"Bana 2 tane Lahmacun, 1 tane de Ayran ekle"_
-    - _"Siparişi tamamla"_
-    - _"Vazgeçtim iptal et"_
-
-2.  **Sağ Taraf (Mutfak Ekranı):**
-    - Sipariş tamamlandığında buraya düşer.
-    - **🛵 Yola Çıkar:** Sipariş durumunu değiştirir.
-    - **✅ Teslim Et:** Siparişi kapatır.
-    - **🗑️ Sil:** Siparişi iptal eder.
+1.  **Menü Kontrolü:** _"Menüde neler var?"_
+2.  **Sipariş Başlangıcı:** _"Bana bir buçuk Adana lütffen"_ (Lütfen'i yanlış yazsanız da anlar)
+3.  **Ek Ekleme:** _"Yanına şalgam da olsun"_
+4.  **Fiyat Sorma:** _"Peki İskender ne kadar?"_ (Sepet silinmez, hafızada tutulur)
+5.  **Öneri Testi:** _"Künefe alayım"_ (Bot hemen Çay önerecektir)
+6.  **Bitiriş:** _"Siparişi tamamla"_
+7.  **Sonuç:** Sağ taraftaki Mutfak Ekranına siparişin düştüğünü gözlemleyin.
 
 ---
 
-## 🔧 Geliştiriciler İçin Notlar
-
-- **Backend:** `main.py` (FastAPI framework)
-- **Veritabanı:** `db_helper.py` (SQLite veritabanı işlemleri)
-- **Frontend:** `frontend/script.js` (Simülasyon ve API bağlantısı)
-- **Dialogflow Entegrasyonu:** Gerçek bir Dialogflow ajanına bağlamak için `dialogflow_guide.md` dosyasını okuyun.
-
----
-
-## ☁️ Dialogflow Entegrasyonu (İsteğe Bağlı)
-
-Botunuzu sadece yerel simülatörle değil, gerçek Dialogflow (Google) altyapısıyla kullanmak isterseniz:
-
-### 1. Dış Dünyaya Açılın (Ngrok)
-
-Dialogflow'un sizin bilgisayarınızdaki koda erişebilmesi için `ngrok` kullanmalısınız.
-
-1.  Yeni bir terminal açın.
-2.  Şu komutu yazın:
-    ```bash
-    ngrok http 8000
-    ```
-3.  Ekranda çıkan **Forwarding** adresini kopyalayın (Örn: `https://a1b2-c3d4.ngrok-free.app`).
-
-### 2. Dialogflow Ayarları
-
-1.  [Dialogflow Console](https://dialogflow.cloud.google.com/) adresine gidin.
-2.  Sol menüden **Fulfillment** sekmesine tıklayın.
-3.  **Enabled** butonunu açın.
-4.  **URL** kısmına kopyaladığınız ngrok adresini yapıştırın ve sonuna `/` eklediğinizden emin olun (Örn: `https://a1b2-c3d4.ngrok-free.app/`).
-5.  En alttan **Save** butonuna basın.
-
-### 3. Varlıkları (Entities) Yükleyin
-
-Menüdeki yemekleri (Lahmacun, Kebap vb.) Dialogflow'a tanıtmak için proje klasöründeki `food_items.csv` dosyasını Dialogflow > Entities > Upload bölümünden yükleyebilirsiniz.
-
-**Hazırlayan:** [İsminiz / Grubunuz]
+**Geliştiriciler:** [İsminiz / Grubunuz]
 **Ders:** İleri Programlama Projesi
 **Kurum:** Gazi Üniversitesi
