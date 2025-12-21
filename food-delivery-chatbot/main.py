@@ -5,6 +5,9 @@ import db_helper
 import generic_helper
 import bot_handler
 
+# Gerekli kütüphaneleri ve modülleri yüklüyoruz
+
+# FastAPI uygulamasını başlatıyoruz
 app = FastAPI()
 
 app.add_middleware(
@@ -15,11 +18,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# CORS ayarları: Başka yerlerden gelen isteklere izin veriyoruz (önemli!)
+
+# Devam eden siparişleri burada tutuyoruz (Database yerine geçici hafıza gibi)
 inprogress_orders = {}
+# Komutları dosyadan yüklüyoruz
 commands = bot_handler.load_commands()
 
 @app.get("/orders")
 async def get_orders():
+    # Tüm siparişleri getir, mutfak ekranı için lazım
     return db_helper.get_all_orders()
 
 @app.post("/update_status")
@@ -32,6 +40,7 @@ async def update_status(request: Request):
 
 @app.post("/delete_order")
 async def delete_order_api(request: Request):
+    # Siparişi silme fonksiyonu, mutfaktan iptal edilirse
     payload = await request.json()
     order_id = payload.get("order_id")
     db_helper.delete_order(order_id)
@@ -39,6 +48,7 @@ async def delete_order_api(request: Request):
 
 @app.post("/")
 async def handle_request(request: Request):
+    # Kullanıcıdan gelen mesajları burada karşılıyoruz (Webhook)
     
     payload = await request.json()
 
@@ -48,6 +58,7 @@ async def handle_request(request: Request):
     output_contexts = payload['queryResult']['outputContexts']
     query_text = payload['queryResult'].get('queryText', '')
     
+    # Session ID'yi çekiyoruz ki kiminle konuştuğumuzu bilelim
     session_id = generic_helper.extract_session_id(output_contexts[0]['name'])
 
     print(f"DEBUG: Received Intent: '{intent}'")
@@ -56,6 +67,7 @@ async def handle_request(request: Request):
     
     command_response = bot_handler.process_message(query_text, commands)
     if command_response:
+        # Eğer basit bir komutsa (saat, merhaba vs) hemen cevap ver
         return JSONResponse(content={
             "fulfillmentText": command_response
         })
@@ -74,13 +86,16 @@ async def handle_request(request: Request):
     }
     
     if intent in intent_handler_dict:
+        # İlgili fonksiyonu çalıştır
         return intent_handler_dict[intent](parameters, session_id)
     else:
+        # Ne dediğini anlamadıysak hata dön
         return JSONResponse(content={
             "fulfillmentText": f"Üzgünüm, bunu anlayamadım (Algılanan Intent: {intent}). Lütfen tekrar dener misiniz?"
         })
 
 def show_menu(parameters: dict, session_id: str):
+    # Menüyü veritabanından çekip gösteriyoruz
     menu_str = db_helper.get_menu()
     if menu_str:
         fulfillment_text = f"İşte menümüz: {menu_str}. Neden güzel bir İskender ile başlamıyoruz?"
@@ -92,6 +107,7 @@ def show_menu(parameters: dict, session_id: str):
     })
 
 def check_price(parameters: dict, session_id: str):
+    # Fiyat sorma fonksiyonu
     food_items = parameters.get("food-item", [])
     if not food_items:
         return JSONResponse(content={
@@ -116,6 +132,7 @@ def check_price(parameters: dict, session_id: str):
     })
 
 def add_to_order(parameters: dict, session_id: str):
+    # Siparişe ekleme yapıyoruz
     food_items = parameters.get("food-item", [])
     quantities = parameters.get("number", [])
 
@@ -133,6 +150,7 @@ def add_to_order(parameters: dict, session_id: str):
     
     for item, qty in zip(food_items, quantities):
         
+        # En yakın yemek ismini bul (kullanıcı yanlış yazmış olabilir)
         real_name = db_helper.get_closest_food_name(item)
         if real_name:
             new_food_dict[real_name] = qty
@@ -150,6 +168,7 @@ def add_to_order(parameters: dict, session_id: str):
         
         for item, qty in new_food_dict.items():
             if item in current_food_dict:
+                # Zaten varsa üstüne ekle
                 current_food_dict[item] += qty
             else:
                 current_food_dict[item] = qty
@@ -159,9 +178,9 @@ def add_to_order(parameters: dict, session_id: str):
 
     order_str = generic_helper.get_str_from_food_dict(inprogress_orders[session_id])
     
-    #Recommendation Logic
+    # Öneri Mantığı
     recommendation = ""
-    # Turkish character normalization for recommendation logic
+    # Türkçe karakterleri düzeltiyoruz ki sorun çıkmasın
     ordered_items_lower = [item.replace("İ", "i").lower() for item in food_items]
     
     if any("kebap" in item for item in ordered_items_lower):
@@ -182,7 +201,7 @@ def add_to_order(parameters: dict, session_id: str):
     })
 
 def remove_from_order(parameters: dict, session_id: str):
-    if session_id not in inprogress_orders:
+    # Siparişten ürün çıkarma
         return JSONResponse(content={
             "fulfillmentText": "Siparişinizi bulamıyorum. Lütfen önce sipariş verin."
         })
@@ -215,6 +234,7 @@ def remove_from_order(parameters: dict, session_id: str):
     })
 
 def complete_order(parameters: dict, session_id: str):
+    # Siparişi tamamlama ve veritabanına kaydetme
     if session_id not in inprogress_orders:
         fulfillment_text = "Henüz bir siparişiniz yok. 'Lahmacun istiyorum' diyerek başlayabilirsiniz."
     else:
@@ -233,6 +253,7 @@ def complete_order(parameters: dict, session_id: str):
     })
 
 def save_to_db(order: dict):
+    # Veritabanına kaydederken toplam tutarı hesaplıyoruz
     total_price = 0
     for item, quantity in order.items():
         price = db_helper.get_price(item)
@@ -244,6 +265,7 @@ def save_to_db(order: dict):
     return next_order_id
 
 def track_order(parameters: dict, session_id: str):
+    # Sipariş durumunu sorgulama
     order_id = parameters.get('order_id')
     if not order_id: 
          fulfillment_text = "Sipariş numarasını anlayamadım. Lütfen tekrar eder misiniz?"

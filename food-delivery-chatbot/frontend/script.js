@@ -4,10 +4,10 @@ const sendBtn = document.getElementById('send-btn');
 const ordersTableBody = document.getElementById('orders-table-body');
 const refreshBtn = document.getElementById('refresh-btn');
 
-// Generate a random session ID
+// Rastgele bir session ID oluşturuyoruz
 const sessionId = 'session-' + Math.random().toString(36).substr(2, 9);
 
-// Chat Logic
+// Sohbet kısmı burası
 sendBtn.addEventListener('click', sendMessage);
 userInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') sendMessage();
@@ -20,14 +20,14 @@ async function sendMessage() {
     addMessage(text, 'user-message');
     userInput.value = '';
 
-    // Determine intent based on simple keywords (Simulator logic)
-    // In a real scenario, Dialogflow would handle this NLP.
-    // Here we construct a payload that mimics what Dialogflow sends to our backend.
+    // Basit kelimelere göre ne demek istediğini anlıyoruz (Simülasyon)
+    // Normalde bunu Dialogflow yapardı ama biz elle yapıyoruz.
+    // Dialogflow'un gönderdiği paketi taklit ediyoruz.
 
     let intentName = 'Default Fallback Intent';
     let parameters = {};
 
-    // Simple regex matching to simulate Dialogflow NLU
+    // Dialogflow'u taklit etmek için basit eşleşmelere bakıyoruz
     if (text.toLowerCase().includes('takip') || text.toLowerCase().includes('durum')) {
         intentName = 'track.order - context: ongoing-tracking';
         const match = text.match(/\d+/);
@@ -46,7 +46,7 @@ async function sendMessage() {
         intentName = 'order.remove - context: ongoing-order';
         parameters = { "food-item": [] };
         
-        // Removal logic simulator
+        // Çıkarma işlemi simülasyonu
         const menuMap = {
             "lahmacun": "Lahmacun",
             "kebap": "Adana Kebap",
@@ -74,15 +74,15 @@ async function sendMessage() {
         
         parameters = { "food-item": [], "number": [] };
         
-        // Helper to extract specific quantity for a keyword
-        // Matches: "2 lahmacun", "2 tane lahmacun", "lahmacun" (default 1)
+        // Miktarı bulmak için yardımcı fonksiyon
+        // Örnek: "2 lahmacun", "2 tane lahmacun", "lahmacun" (varsayılan 1)
         function extractQty(keyword) {
             const regex = new RegExp(`(\\d+)\\s*(?:tane|adet|porsiyon)?\\s*${keyword}`, 'i');
             const match = text.match(regex);
             return match ? parseInt(match[1]) : 1;
         }
         
-        // Detailed simulator logic for Turkish menu
+        // Türk yemekleri için detaylı menü kontrolü
         const menuMap = {
             "lahmacun": "Lahmacun",
             "kebap": "Adana Kebap",
@@ -109,9 +109,9 @@ async function sendMessage() {
             }
         }
 
-        // Fallback default
+        // Hiçbir şey bulamazsak
         if (parameters["food-item"].length === 0) {
-             // Do NOT add default lahmacun. Send empty parameters so backend can ask "What do you want?"
+             // Varsayılan olarak lahmacun ekleme. Boş gönder ki backend "Ne istiyorsun?" diye sorsun.
              // parameters["food-item"].push("Lahmacun");
              // parameters["number"].push(1);
         }
@@ -122,9 +122,9 @@ async function sendMessage() {
         intentName = 'order.cancel';
     }
 
-    // If we can't determine intent locally, we can't easily test the backend logic 
-    // because the backend expects a specific Dialogflow payload structure.
-    // So for this "Simulator", we will send a constructed payload.
+    // Eğer ne istediğini anlayamazsak backend test edilemez 
+    // çünkü backend Dialogflow formatı bekliyor.
+    // O yüzden bu "Simülatör"de elle paket oluşturup atıyoruz.
 
     const payload = {
         queryResult: {
@@ -144,7 +144,7 @@ async function sendMessage() {
         const data = await response.json();
         addMessage(data.fulfillmentText, 'bot-message');
 
-        // Auto-refresh orders if order was completed
+        // Sipariş bittiyse listeyi yenile
         if (intentName === 'order.complete - context: ongoing-order') {
             fetchOrders();
         }
@@ -162,7 +162,7 @@ function addMessage(text, className) {
     chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
-// Kitchen View Logic
+// Mutfak Ekranı Mantığı
 async function fetchOrders() {
     try {
         const response = await fetch('http://127.0.0.1:8000/orders');
@@ -213,5 +213,5 @@ async function deleteOrder(orderId) {
 
 refreshBtn.addEventListener('click', fetchOrders);
 
-// Initial fetch
+// Sayfa açılınca verileri çek
 fetchOrders();

@@ -16,8 +16,8 @@ Kullanıcı robot gibi konuşmak zorunda değil. Sistem şu cümleleri anlayabil
 
 - _"Canım çok fena İskender çekti"_ (Sipariş İsteği)
 - _"Yanına bir de bol köpüklü Ayran ekle"_ (Siparişi Güncelleme)
-- _"Vazgeçtim, Ayran kalsın sadece Şalgam olsun"_ (Ürün Çıkarma/Değiştirme)
-- _"Siparişim nerede kaldı?"_ (Durum Sorgulama)
+- _"Vazgeçtim, Ayran kalsın"_ (Ürün Çıkarma/Değiştirme)
+- _"\* Numaralı siparişin durumu"_ (Durum Sorgulama)
 
 ### 2. 🪄 Yazım Hatalarını Düzeltme (Fuzzy Matching)
 
@@ -109,6 +109,6 @@ Sistemi denerken şu akışı izleyebilirsiniz:
 
 ---
 
-**Geliştiriciler:** [İsminiz / Grubunuz]
+**Geliştiriciler:** İbrahim Emir Tosun/Ali Osman Bulut
 **Ders:** İleri Programlama Projesi
 **Kurum:** Gazi Üniversitesi

@@ -1,7 +1,7 @@
 import json
 import datetime
 
-# --- Handler Functions ---
+# --- İşleyici Fonksiyonlar ---
 def handle_hello():
     return "Merhaba! Size nasıl yardımcı olabilirim?"
 
@@ -12,14 +12,14 @@ def handle_time():
 def handle_help():
     return "Kullanabileceğiniz komutlar: merhaba, saat, yardım. Ayrıca yemek siparişi de verebilirsiniz!"
 
-# Map string names to actual functions
+# String isimlerini gerçek fonksiyonlarla eşleştir
 HANDLER_MAP = {
     "handle_hello": handle_hello,
     "handle_time": handle_time,
     "handle_help": handle_help
 }
 
-# --- Core Functions ---
+# --- Ana Fonksiyonlar ---
 
 def load_commands(file_path="commands.json"):
     """
@@ -57,7 +57,7 @@ def process_message(message_text, commands):
     
     return None # Eşleşme yoksa None dön
 
-# --- Test ---
+# --- Test Kısmı ---
 if __name__ == "__main__":
     print("Komutlar yükleniyor...")
     loaded_commands = load_commands()

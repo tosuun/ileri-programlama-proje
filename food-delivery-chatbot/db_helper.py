@@ -32,7 +32,7 @@ def get_price(item_name: str):
     if result:
         return result[0]
     else:
-        # Try finding a close match
+        # Yakın bir eşleşme bulmaya çalış
         closest = get_closest_food_name(item_name)
         if closest:
              return get_price(closest)
@@ -42,13 +42,13 @@ def insert_order(total_price: float, order_items: dict):
     conn = sqlite3.connect("food_delivery.db")
     cursor = conn.cursor()
     
-    # Insert into orders
+    # Siparişler tablosuna ekle
     cursor.execute("INSERT INTO orders (total_price, status) VALUES (?, ?)", (total_price, "Hazırlanıyor"))
     order_id = cursor.lastrowid
     
-    # Insert into order_items
-    # order_items is a dict {food_name: quantity}
-    # We need item_id for each food_name
+    # Sipariş detaylarını ekle
+    # order_items sözlük yapısında: {yemek_adi: adet}
+    # Her yemek için item_id lazım
     for food_name, quantity in order_items.items():
         cursor.execute("SELECT item_id, price FROM food_items WHERE name = ?", (food_name,))
         item_result = cursor.fetchone()
@@ -99,7 +99,7 @@ def update_order_status(order_id: int, status: str):
 def delete_order(order_id: int):
     conn = sqlite3.connect("food_delivery.db")
     cursor = conn.cursor()
-    # Delete from order_items first due to foreign key (though SQLite needs PRAGMA foreign_keys=ON usually, good practice)
+    # Önce detayları siliyoruz (foreign key hatası olmasın diye)
     cursor.execute("DELETE FROM order_items WHERE order_id = ?", (order_id,))
     cursor.execute("DELETE FROM orders WHERE order_id = ?", (order_id,))
     conn.commit()
@@ -112,6 +112,6 @@ def get_menu():
     items = cursor.fetchall()
     conn.close()
     
-    # Format: "Lahmacun (50 TL), Ayran (20 TL)..."
+    # Format: "Lahmacun (50 TL), Ayran (20 TL)..." şeklinde ayarlıyoruz
     menu_str = ", ".join([f"{item[0]} ({int(item[1])} TL)" for item in items])
     return menu_str
